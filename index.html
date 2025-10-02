@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Movie Finder</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#111; color:#fff; text-align:center; }
+    input { padding:8px; width:250px; border-radius:6px; border:none; }
+    button { padding:8px 12px; border:none; border-radius:6px; background:#06b6d4; cursor:pointer; }
+    .movies { display:flex; flex-wrap:wrap; justify-content:center; margin-top:20px; gap:15px; }
+    .card { background:#222; padding:10px; border-radius:8px; width:180px; }
+    img { width:100%; border-radius:6px; }
+    .title { font-weight:bold; margin-top:6px; }
+  </style>
+</head>
+<body>
+  <h1>Movie Finder</h1>
+  <input id="query" type="text" placeholder="Enter movie title">
+  <button onclick="searchMovie()">Search</button>
+
+  <div id="results" class="movies"></div>
+
+<script>
+  const API_KEY = "4aa3b032";
+
+  async function searchMovie() {
+    const q = document.getElementById("query").value;
+    if (!q) { alert("Please enter a title"); return; }
+
+    const url = `https://www.omdbapi.com/?s=${encodeURIComponent(q)}&apikey=${API_KEY}`;
+    document.getElementById("results").innerHTML = "Loading...";
+
+    try {
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (data.Response === "False") {
+        document.getElementById("results").innerHTML = "No results found.";
+        return;
+      }
+
+      document.getElementById("results").innerHTML = data.Search.map(m => `
+        <div class="card">
+          <img src="${m.Poster !== 'N/A' ? m.Poster : ''}" alt="Poster">
+          <div class="title">${m.Title} (${m.Year})</div>
+        </div>
+      `).join("");
+    } catch (e) {
+      document.getElementById("results").innerHTML = "Error fetching data.";
+    }
+  }
+</script>
+</body>
+</html>
